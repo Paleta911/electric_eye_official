@@ -67,11 +67,13 @@ Consulta la guía de instalación para configurar el entorno local de forma segu
 
 ## Instalación y ejecución
 
-El instructivo completo está en:
+La instalación documentada y automatizada está dirigida a **Windows 11 de 64 bits**. Requiere instalar Node.js, Python, herramientas C++ y MongoDB; luego un script prepara `.env` y las dependencias del proyecto.
+
+Sigue el instructivo completo:
 
 [INSTALACION.md](INSTALACION.md)
 
-Ahí se documentan los requisitos, dependencias, configuración de `.env`, ejecución del backend, frontend e IA.
+La guía incluye los requisitos, instalación, configuración, creación de la primera cuenta y ejecución del backend, frontend e IA.
 
 ## Contribuir
 
