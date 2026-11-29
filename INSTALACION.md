@@ -1,352 +1,155 @@
-# Instalación y ejecución de Electric Eye
+# Instalación de Electric Eye (Windows 11)
 
-Este documento describe los pasos necesarios para instalar, configurar y ejecutar el sistema Electric Eye, incluyendo dependencias esenciales, herramientas externas, configuración del entorno virtual en Windows, y procedimientos de ejecución de los componentes del sistema.
+Esta guía instala el frontend, backend y módulo de IA en una máquina Windows 11 de 64 bits. La cámara IP y las fotos para reconocimiento facial son opcionales; se configuran después.
 
-Para una descripción general del proyecto, consulta [README.md](README.md). Para contribuir, consulta [CONTRIBUTING.md](CONTRIBUTING.md).
+Para ver de qué trata el proyecto, consulta [README.md](README.md). Para contribuir, consulta [CONTRIBUTING.md](CONTRIBUTING.md).
 
----
+## Requisitos
 
-## Requisitos Previos
+Instala estos componentes antes de ejecutar el instalador del proyecto:
 
-Antes de iniciar, asegúrese de contar con lo siguiente:
+1. **Git** para descargar el repositorio.
+2. **Node.js 22.22.3 x64**, la versión registrada en [`.nvmrc`](.nvmrc). Incluye npm. Esta versión está dentro de las compatibles con Angular 21 ([tabla oficial](https://angular.dev/reference/versions)).
+3. **Python 3.13 x64** mediante el [Python Install Manager oficial para Windows](https://www.python.org/downloads/windows/) o el instalador de 64 bits de [Python 3.13.17](https://www.python.org/downloads/release/python-31317/). Con el Install Manager, abre una terminal nueva y ejecuta `py install 3.13`. Después, `py -3.13 --version` debe responder `Python 3.13.x`. Si tienes el launcher clásico `py.exe` y no reconoce `py install`, instala Python 3.13.17 con el instalador tradicional o reemplaza el launcher por el Install Manager.
+4. **CMake 3.17 o posterior** y **Visual Studio Build Tools** con la carga “Desarrollo para escritorio con C++” y un Windows SDK. `dlib`, usado por el reconocimiento facial, se compila durante la instalación.
+5. **MongoDB Community Server** instalado como servicio de Windows. Selecciona “Install MongoD as a Service” en el instalador; el servicio normalmente inicia al terminar la instalación.
 
-- **Sistema operativo:** Windows 10/11 64 bits
-- **Conexión a internet estable**
-- **Permisos de administrador**
+Enlaces oficiales: [Node.js](https://nodejs.org/en/download/), [Python](https://www.python.org/downloads/windows/), [CMake](https://cmake.org/download/), [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/), [MongoDB Community para Windows](https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-windows/).
 
----
+> El procedimiento automatizado documentado aquí está soportado en Windows 11 x64. No se ha validado en macOS, Linux, Windows ARM ni máquinas sin permisos para instalar los requisitos previos.
 
-## Paso 1: Instalación de Dependencias
+## Descargar e instalar
 
-A continuación se detallan las herramientas necesarias y sus enlaces de descarga:
-
-### 1.1. Python 3.10.11
-
-- **Descarga oficial:** https://www.python.org/downloads/release/python-31011/
-- **Descarga directa:** [[Python 3.10.11](https://www.python.org/ftp/python/3.10.11/python-3.10.11-amd64.exe)]
-
-**Importante:** Durante la instalación, asegúrese de marcar la opción: **"Add Python to PATH"**
-
-### 1.2. CMake 3.31.8
-
-- **Descarga oficial:** https://cmake.org/download
-- **Descarga directa:** [[CMake 3.31.8](https://github.com/Kitware/CMake/releases/download/v3.31.8/cmake-3.31.8-windows-x86_64.msi)]
-
-**Importante:** Durante la instalación, seleccione: **"Add CMake to the system PATH for all users"**
-
-### 1.3. Microsoft Visual Studio Build Tools
-
-- **Descarga oficial:** https://visualstudio.microsoft.com/es/visual-cpp-build-tools/
-- **Descarga directa:** [[Microsoft Visual Studio Build Tools](https://download.visualstudio.microsoft.com/download/pr/13907dbe-8bb3-4cfe-b0ae-147e70f8b2f3/a3193e6e6135ef7f598d6a9e429b010d77260dba33dddbee343a47494b5335a3/vs_BuildTools.exe)]
-
-**Importante:** Durante la instalación, seleccione: **"Desarrollo para escritorio con C++"**  
-Además, marque todas las herramientas adicionales sugeridas en la sección derecha del instalador.
-
-![Herramientas adicionales sugeridas, marcar todo esto](images/vs-build-tools-install.png)
-
-### 1.4. Node.js 22.22.3 LTS
-
-#### Opción A: Instalación Directa (Si no tienes Node.js instalado)
-
-- **Descarga oficial:** https://nodejs.org/en/download/
-- **Descarga directa:** [Node.js 22.22.3](https://nodejs.org/dist/v22.22.3/node-v22.22.3-x64.msi)
-
-Durante la instalación, asegúrese de que todas las opciones estén marcadas, incluyendo npm package manager.
-
-#### Opción B: Usando NVM (Node Version Manager) - Recomendado si ya tienes Node.js
-
-Si ya tienes otra versión de Node.js instalada, se recomienda usar **NVM para Windows** para gestionar múltiples versiones:
-
-1. **Descargar NVM para Windows:**
-   - Repositorio oficial: https://github.com/coreybutler/nvm-windows/releases
-   - Descarga: [última versión estable](https://github.com/coreybutler/nvm-windows/releases/latest)
-
-2. **Instalar Node.js 22.22.3 con NVM:**
-   ```bash
-   # Instalar Node.js 22.22.3
-   nvm install 22.22.3
-   
-   # Usar Node.js 22.22.3
-   nvm use 22.22.3
-   
-   # Verificar la versión activa
-   node -v
-   ```
-
-3. **Verificar que npm esté instalado:**
-   ```bash
-   npm -v
-   # Debería mostrar: 10.9.8 (o una versión compatible posterior)
-   ```
-
-### 1.5. Angular CLI 21.2
-
-El proyecto incluye Angular CLI como dependencia local. No es necesario instalar ni actualizar una CLI global; `npm ci` instala la versión registrada en `package-lock.json`.
-
-#### Verificar la versión local
-
-```bash
-npx ng version
-```
-
-#### Verificar versiones instaladas
-
-```bash
-node -v      # Debe mostrar: v22.22.3
-npm -v       # Debe mostrar: 10.9.8 o compatible
-npx ng version  # Debe mostrar Angular CLI 21.2.x y Angular 21.2.x
-```
-
-**Ejemplo de resultado esperado de `ng version`:**
-
-```
-Angular CLI       : 21.2.x
-Angular           : 21.2.x
-Node.js           : 22.22.3
-Package Manager   : npm 10.9.x
-```
-
----
-
-## Paso 2: Configuración del Entorno de Desarrollo en Python
-
-### 2.1 Crear entorno virtual
-
-```bash
-python -m venv .venv
-```
-
-### 2.2 Activar entorno virtual
-
-```bash
-.venv\Scripts\Activate
-```
-
----
-
-## Paso 3: Instalación de Librerías Necesarias
-
-Instala las dependencias declaradas por el proyecto:
-
-```bash
-python -m pip install --upgrade pip
-```
-
-```bash
-pip install -r requirements.txt
-```
-
-### Desactivar entorno virtual
-
-Al finalizar el trabajo, puedes cerrar el entorno virtual con:
-
-```bash
-deactivate
-```
-
----
-
-## Paso 4: Configuración segura
-
-La configuración privada se carga desde un archivo `.env` local. Este archivo está excluido por `.gitignore` y **nunca debe confirmarse ni enviarse al repositorio**.
-
-1. Crea tu archivo local a partir de la plantilla:
+Abre PowerShell y ejecuta:
 
 ```powershell
-Copy-Item .env.example .env
+git clone https://github.com/Paleta911/electric_eye_official.git
+cd electric_eye_official
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-2. Genera valores aleatorios distintos para `JWT_SECRET` y `AI_INGEST_KEY`. Puedes ejecutar este bloque dos veces y copiar cada resultado en la variable correspondiente:
+El script:
+
+- verifica las versiones y herramientas de compilación requeridas;
+- crea `.env` si no existe y genera secretos locales para JWT e ingesta de IA;
+- crea el entorno virtual `.venv` e instala las dependencias Python con versiones fijadas;
+- instala exactamente las dependencias de Node registradas en ambos archivos `package-lock.json`.
+
+La instalación de PyTorch y la compilación de `dlib` pueden tardar varios minutos y requieren una conexión a internet. El script no sobrescribe un `.env` válido existente. El archivo `.env` queda fuera de Git.
+
+### Iniciar MongoDB
+
+Comprueba en PowerShell:
 
 ```powershell
-$bytes = New-Object byte[] 48
-[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-[Convert]::ToBase64String($bytes)
+Get-Service MongoDB
+Test-NetConnection 127.0.0.1 -Port 27017
 ```
 
-3. Edita `.env` y configura, como mínimo, `MONGO_URI`, `JWT_SECRET` y `AI_INGEST_KEY`. Configura también `CAMERA_RTSP_URL` si utilizarás snapshots de una cámara IP. Si una URI incluye usuario y contraseña, esos datos deben existir únicamente en `.env` o en el gestor de secretos del entorno de despliegue.
+El servicio debe estar en estado `Running` y el puerto debe aceptar conexiones. Si está detenido, abre `services.msc`, busca **MongoDB** y pulsa **Iniciar**. También puedes ejecutar `Start-Service MongoDB` desde una terminal con permisos administrativos.
 
-`FRONTEND_ORIGINS` contiene la lista separada por comas de orígenes autorizados por CORS. `HOST` queda en `127.0.0.1` para desarrollo local; en un contenedor puede establecerse explícitamente en `0.0.0.0` y protegerse mediante firewall y proxy inverso.
+La plantilla usa `mongodb://localhost:27017` para desarrollo local. Si usarás MongoDB Atlas u otro servidor, cambia `MONGO_URI` en `.env` por la cadena de conexión correspondiente.
 
-La plantilla [`.env.example`](.env.example) solo contiene ejemplos y marcadores sin credenciales reales. Para producción se debe usar el gestor de secretos de la plataforma; no se debe copiar el `.env` local al servidor ni incorporarlo a una imagen de contenedor.
+## Ejecutar el sistema
 
----
+Abre una terminal de PowerShell por componente desde la carpeta raíz `electric_eye_official` y deja cada una abierta.
 
-## Paso 5: Ejecución del Sistema
+### Backend
 
-### 5.1. Ejecución del BACKEND
-
-1. Navega a la carpeta `/backend`
-2. Ejecuta el comando para instalar dependencias:
-
-```bash
-npm ci
-```
-
-3. Inicia el backend con:
-
-```bash
+```powershell
+Set-Location .\backend
 npm start
 ```
 
-4. Comprueba su estado:
+Comprueba el estado desde otra terminal:
 
 ```powershell
-Invoke-RestMethod http://localhost:3000/health
+Invoke-RestMethod http://127.0.0.1:3000/health
 ```
 
-El resultado esperado es `status: ok` y `database: true`.
+Debe mostrar `status: ok` y `database: true`.
 
-### 5.2. Ejecución del FRONTEND
+### Frontend
 
-1. Navega a la carpeta `/frontend`
-2. Ejecuta el comando para instalar dependencias:
-
-```bash
-npm ci
-```
-
-3. Inicia el frontend con la CLI local:
-
-```bash
+```powershell
+Set-Location .\frontend
 npm start
 ```
 
-**Nota:** Las funcionalidades del frontend dependen de que el backend esté en ejecución.
+Abre [http://localhost:4200](http://localhost:4200).
 
-4. Antes de proponer cambios, valida el frontend:
+### Crear el primer usuario
 
-```bash
+No hay credenciales de demo ni base de datos precargada en GitHub. Cada instalación crea sus propios usuarios y datos.
+
+1. Registra una cuenta en el sitio.
+2. Desde otra terminal, genera una clave de activación:
+
+   ```powershell
+   Set-Location .\backend
+   npm run create-activation-key
+   ```
+
+3. Copia la clave que aparece en la terminal y actívala desde el sitio. La clave es de un solo uso.
+4. Si necesitas que esa cuenta sea administradora, después de activarla ejecuta:
+
+   ```powershell
+   npm run promote-admin -- correo@ejemplo.com
+   ```
+
+### Módulo de IA
+
+Desde la raíz del repositorio:
+
+```powershell
+.\.venv\Scripts\python.exe .\Main.py
+```
+
+Elige cámara de PC o configura `CAMERA_IP_URL` en `.env` para una cámara IP. Para registrar detecciones en el backend, `AI_INGEST_KEY` ya queda configurada por `setup.ps1`.
+
+## Archivos de cámara, fotos y entrenamiento
+
+- El modelo de inferencia YOLO `entrenamiento.pt` sí está incluido en el repositorio.
+- No se incluyen fotos de personas ni `reference_encodings.pkl`. Para reconocimiento facial, crea una carpeta por persona dentro de `fotos` y coloca allí imágenes propias con autorización para usarlas. La aplicación genera las codificaciones al ejecutar la IA.
+- `dataset.rar` no está incluido. No es necesario para ejecutar el modelo incluido; se requiere un dataset propio si se desea entrenar otro modelo.
+- Para snapshots de cámara IP, configura `CAMERA_RTSP_URL` en `.env`. Mantén usuario y contraseña solo en `.env`, nunca en código, capturas o commits.
+
+## Comprobaciones y solución de problemas
+
+### El backend no conecta a MongoDB
+
+Confirma que el servicio MongoDB esté en `Running`, que el puerto `27017` esté disponible y que `MONGO_URI` en `.env` corresponda al servidor activo. Después, reinicia `npm start`.
+
+### La instalación de Python falla al compilar `dlib`
+
+Confirma que estás usando Python x64 3.13, que `cmake --version` funciona y que Visual Studio Installer muestra la carga “Desarrollo para escritorio con C++” con MSVC x64 y Windows SDK. Cierra y vuelve a abrir PowerShell tras instalar esas herramientas.
+
+### La IA no reconoce rostros
+
+Confirma que `fotos` contiene subcarpetas con imágenes válidas de las personas. Si cambias las imágenes después de generar `reference_encodings.pkl`, elimina ese archivo y vuelve a iniciar la IA para regenerarlo.
+
+### Validar cambios del proyecto
+
+Frontend:
+
+```powershell
+cd electric_eye_official\frontend
 npm run build
 npm test -- --watch=false --browsers=ChromeHeadless --reporters=progress
 ```
 
-5. Valida también el backend:
+Backend:
 
-```bash
-cd backend
+```powershell
+cd electric_eye_official\backend
 npm test
 npm audit --omit=dev
 ```
 
-### 5.3. Ejecución de la IA
+## Detener servicios
 
-Ejecuta el archivo `Main.py` de la manera que prefieras.
-
-**Recomendación:** Hazlo desde una terminal ejecutando:
-
-```bash
-python Main.py
-```
-
-#### Para detener la IA:
-
-- Pulsa la letra **`q`** en la ventana emergente, O
-- Presiona **`Ctrl+C`** en la terminal
-- **Importante:** En algunas terminales NO basta con hacer `Ctrl+C`. En ese caso, abre el **Administrador de tareas** de Windows y finaliza la tarea **Python** manualmente.
-
----
-
-## Notas Importantes
-
-### Lógica de Negocio - Clave de Activación
-
-Después del registro, el usuario debe solicitar una **clave de activación de un solo uso** al operador del sistema. El frontend nunca crea ni muestra claves automáticamente.
-
-El operador genera una clave desde un entorno con acceso autorizado a MongoDB:
-
-```bash
-cd backend
-npm run create-activation-key
-```
-
-La clave se muestra una sola vez en la terminal. Debe enviarse al usuario por un canal privado y no debe guardarse en Git, documentación o capturas públicas. La API también permite crear claves mediante `POST /api/usuarios/claves-activacion`, pero exige una sesión con rol `admin`.
-
-Para convertir una cuenta ya registrada en la primera cuenta administradora, el operador puede ejecutar localmente:
-
-```bash
-cd backend
-npm run promote-admin -- administrador@ejemplo.com
-```
-
-No existe registro público de administradores ni selección de rol desde el cliente.
-
-### Seguridad de integraciones
-
-- `Main.py` debe enviar `AI_INGEST_KEY` en la cabecera `X-Ingest-Key` para registrar detecciones.
-- Los snapshots requieren una sesión activa y usan `CAMERA_RTSP_URL`; no hay credenciales de cámara en el código.
-- Las fotografías biométricas se entregan mediante enlaces firmados que expiran en cinco minutos.
-- Login, 2FA, registro y activación tienen límites de solicitudes.
-- La creación de usuarios administrados y claves requiere rol de administrador.
-- Los secretos reales pertenecen únicamente a `.env` o al gestor de secretos del despliegue.
-
-### Autenticación de Dos Factores (2FA)
-
-La autenticación TOTP no necesita conexión continua a internet, pero el reloj del servidor y del teléfono debe estar correctamente sincronizado.
-
-### Configuración del Dataset para Entrenamiento
-
-Se requiere ajustar la ruta del archivo `data.yaml` para nuevos entrenamientos, específicamente la línea:
-
-```yaml
-path: C:\...\dataset
-```
-
-### Reconocimiento Facial - Archivo `reference_encodings.pkl`
-
-Se necesita un archivo `reference_encodings.pkl` para poder ejecutar el reconocimiento facial. Este archivo **NO se incluye** ya que contiene matrices faciales personales únicas.
-
-#### Para generar tu archivo `reference_encodings.pkl`:
-
-1. Abre el archivo `.env`
-2. Configura la variable con la ruta de la carpeta de fotografías:
-
-```dotenv
-REFERENCE_DIRECTORY=C:\Users\usuario\ElectricEye\fotos
-```
-
-3. Dentro de la carpeta `/fotos` hay 3 subcarpetas de ejemplos
-4. Dentro de cada subcarpeta debes colocar **al menos 10 fotos** de cada persona para obtener sus datos faciales
-5. Se recomienda que sean fotos con:
-   - Diferentes ángulos
-   - Diferentes gestos
-   - Diferentes condiciones de iluminación
-   - Variaciones generales
-
-#### Lógica de Generación del Archivo `reference_encodings.pkl`
-
-**MUY IMPORTANTE:**
-
-- Si ya has ejecutado `Main.py` y se generó el archivo `reference_encodings.pkl`, la siguiente vez que ejecutes `Main.py` **NO se generará el archivo de nuevo**.
-- Para generar uno nuevo, debes **borrar** el archivo `reference_encodings.pkl` existente.
-- El sistema **NO escanea siempre** la carpeta `/fotos` en busca de subcarpetas nuevas o fotos nuevas en subcarpetas existentes.
-
-### Modelo de YOLO
-
-El archivo `entrenamiento.pt` es el **modelo final de YOLO** que se entrega. Si se requiere hacer un modelo más preciso, se ha dejado el archivo `dataset.rar` para hacer nuevos entrenamientos personalizados.
-
-**Nota:** `dataset.rar` contiene el dataset completo. Por la naturaleza del tamaño de esta carpeta, ha sido comprimida.
-
----
-
-## Recomendaciones Adicionales
-
-- Se recomienda trabajar dentro del entorno virtual para evitar conflictos de versiones.
-- Mantén todos los componentes del sistema actualizados según las versiones especificadas.
-- Asegúrate de contar con suficiente espacio en disco para el dataset y los modelos entrenados.
-
----
-
-## Contribuir
-
-La rama `main` está protegida. Todo cambio debe enviarse mediante una rama independiente y un Pull Request.
-
-Consulta la guía completa en [CONTRIBUTING.md](CONTRIBUTING.md).
-
----
+Presiona `Ctrl+C` en las terminales del frontend, backend e IA. MongoDB corre como servicio de Windows y se puede dejar activo para próximos usos.
 
 ## Licencia
 
-Electric Eye se distribuye bajo la [GNU Affero General Public License v3.0 únicamente](LICENSE) (`AGPL-3.0-only`). Las versiones modificadas que se distribuyan deben conservar los avisos y ofrecer su código fuente bajo la misma licencia. Si una versión modificada se ejecuta como servicio accesible por red, sus usuarios también deben poder obtener el código fuente correspondiente.
-
-Copyright © 2026 Paleta911.
+Electric Eye se distribuye bajo la [GNU Affero General Public License v3.0 únicamente](LICENSE) (`AGPL-3.0-only`).
